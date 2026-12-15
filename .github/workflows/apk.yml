@@ -288,15 +288,30 @@ jobs:
       - name: GPU host
         run: scripts/build-gpu.sh host
 
-      - name: Turnip and libadrenotools (gpu-host --driver)
+      - name: Turnip, PanVK and libadrenotools (gpu-host --driver)
         if: steps.driver.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          scripts/gpu-sources.sh libadrenotools mesa
           sudo apt-get update -q
-          sudo apt-get install -y -q bison flex glslang-tools
-          # Ubuntu's Meson is older than the one Mesa's meson.build asks for.
+          sudo apt-get install -y -q bison flex glslang-tools unzip curl
           python3 -m pip install --user --break-system-packages meson mako packaging pyyaml
-          PATH="$HOME/.local/bin:$PATH" scripts/build-gpu.sh driver
+          mkdir -p "$RUNNER_TEMP/panvk"
+          PANVK_URL=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/JimVulkan/mali-panvk/releases" | python3 -c "import sys,json; rels=json.load(sys.stdin); assets=[a['browser_download_url'] for r in rels for a in r.get('assets',[]) if a['name'].endswith('.zip')]; print(next((u for u in assets if 'r10' in u), assets[0]))")
+          echo "Downloading PanVK from $PANVK_URL"
+          curl -fsSL "$PANVK_URL" -o "$RUNNER_TEMP/panvk/panvk.zip"
+          unzip -q "$RUNNER_TEMP/panvk/panvk.zip" -d "$RUNNER_TEMP/panvk/out"
+          PANVK_SO=$(find "$RUNNER_TEMP/panvk/out" -name 'libvulkan_panfrost.so' | head -n 1)
+          test -s "$PANVK_SO"
+          PANVK_NOTICES=$(find "$RUNNER_TEMP/panvk/out" -iname '*notice*' -o -iname '*license*' | head -n 1)
+          if [ -z "$PANVK_NOTICES" ] || [ ! -s "$PANVK_NOTICES" ]; then
+            PANVK_NOTICES="$RUNNER_TEMP/panvk/NOTICE.txt"
+            {
+              echo "Mesa PanVK (mali_kbase) from $PANVK_URL"
+              cat work/src/mesa/docs/license.rst 2>/dev/null || echo "Mesa 3D Graphics Library (PanVK) - MIT License"
+            } > "$PANVK_NOTICES"
+          fi
+          PATH="$HOME/.local/bin:$PATH" PANVK="$PANVK_SO" PANVK_NOTICES="$PANVK_NOTICES" scripts/build-gpu.sh driver
       - uses: actions/cache/save@v6
         if: github.event_name != 'pull_request' && steps.driver.outputs.cache-hit != 'true'
         with:
