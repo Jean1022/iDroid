@@ -293,6 +293,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          scripts/gpu-sources.sh libadrenotools mesa
           sudo apt-get update -q
           sudo apt-get install -y -q bison flex glslang-tools unzip curl
           python3 -m pip install --user --break-system-packages meson mako packaging pyyaml
