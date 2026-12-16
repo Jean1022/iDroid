@@ -22,6 +22,10 @@ jobs:
           git fetch origin pull/42/head:pr42
           git checkout pr42
 
+      - name: Patch CSF scoreboard mask for Valhall v10
+        run: |
+          python3 -c "p='panvk-src/src/panfrost/lib/kmod/kbase_kmod.c'; s=open(p).read(); s2=s.replace('0xffffull << 16', '0xffull << 16'); assert s!=s2; open(p,'w').write(s2)"
+
       - name: Build PanVK
         run: |
           cd panvk-src
