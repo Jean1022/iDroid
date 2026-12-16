@@ -298,7 +298,7 @@ jobs:
           sudo apt-get install -y -q bison flex glslang-tools unzip curl
           python3 -m pip install --user --break-system-packages meson mako packaging pyyaml
           mkdir -p "$RUNNER_TEMP/panvk"
-          PANVK_URL="https://github.com/Jean1022/iDroid/releases/download/panvk-pr42/"
+          PANVK_URL="https://github.com/Jean1022/iDroid/releases/download/panvk-pr42/mali-panvk-27.0.0-devel-f70cdf1.zip"
           echo "Downloading PanVK from $PANVK_URL"
           curl -fsSL "$PANVK_URL" -o "$RUNNER_TEMP/panvk/panvk.zip"
           unzip -q "$RUNNER_TEMP/panvk/panvk.zip" -d "$RUNNER_TEMP/panvk/out"
