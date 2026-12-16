@@ -10,9 +10,10 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build glslang-tools pkg-config \
-            python3-mako python3-packaging python3-yaml bison flex libexpat1-dev \
+          sudo apt-get install -y ninja-build glslang-tools pkg-config \
+            python3-pip python3-mako python3-packaging python3-yaml bison flex libexpat1-dev \
             llvm-18-dev libclang-18-dev clang-18 libclc-18-dev libllvmspirvlib-18-dev
+          sudo python3 -m pip install --break-system-packages "meson>=1.4.0"
 
       - name: Clone mali-panvk and fetch PR 42
         run: |
