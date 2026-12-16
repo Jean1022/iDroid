@@ -156,13 +156,13 @@ final class Gpu {
                 // iPhone's, as its case is sized from the watch's own (PanelView, WatchCase).
                 if (device == Device.MAC) {
                     int[] geom = Device.macPanelGeometry(c);
-                    Collections.addAll(cmd, "--mode", geom[0] + "x" + geom[1]);
+                    Collections.addAll(cmd, "--mode", geom[0] + "x" + geom[1], "--surface-ram", "256", "--env", "PANVK_CSF_POLL_US=0");
                 } else if (display != null) {
-                    Collections.addAll(cmd, "--mode", display.mode());
+                    Collections.addAll(cmd, "--mode", display.mode(), "--surface-ram", "256", "--env", "PANVK_CSF_POLL_US=0");
                 } else if (device != Device.WATCH) {
                     int[] panel = panel(home);
                     if (panel != null)
-                        Collections.addAll(cmd, "--mode", panel[0] + "x" + panel[1]);
+                        Collections.addAll(cmd, "--mode", panel[0] + "x" + panel[1], "--surface-ram", "256", "--env", "PANVK_CSF_POLL_US=0");
                 }
                 if (a.probe != Probe.SERVICES) Collections.addAll(cmd, "--display", libs + "/libidroidrelay.so");
                 cmd.add(SOCKET);
